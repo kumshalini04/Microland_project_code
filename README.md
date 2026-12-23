@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 1 (name) | Login/roles + My Registrations | m1-auth | auth.js |
 | 2 (name) | Event Catalogue | m2-catalogue | events.js |
-| 3 (name) | Event Detail & Register | m3-register | registrations.js |
+| 3 (jayprakash kumar) | Event Detail & Register | m3-register | registrations.js |
 | 4 (Anshikha) | Organiser Dashboard + AI writer | m4-organiser | organiser.js |
 | 5 (name) | Check-in Desk + FestBot | m5-checkin | checkin.js |
 
