@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FestFlow | Event registration</title>
+    <link rel="stylesheet" href="/event-detail.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <a class="back-link" href="/api/events">← Event catalogue API</a>
+      <section class="event-card" aria-labelledby="event-name">
+        <p id="category" class="eyebrow"></p>
+        <h1 id="event-name">Loading event…</h1>
+        <dl class="event-facts">
+          <div><dt>When</dt><dd id="when"></dd></div>
+          <div><dt>Where</dt><dd id="venue"></dd></div>
+          <div><dt>Fee</dt><dd id="fee"></dd></div>
+          <div><dt>Availability</dt><dd id="availability"></dd></div>
+        </dl>
+      </section>
+
+      <section class="registration-card" aria-labelledby="registration-heading">
+        <h2 id="registration-heading">Register for this event</h2>
+        <p id="size-help" class="hint"></p>
+        <form id="registration-form">
+          <label>
+            Registering as
+            <select id="current-user" required></select>
+          </label>
+          <label id="team-name-field">
+            Team name <span class="optional">optional</span>
+            <input id="team-name" maxlength="80" placeholder="e.g. Logic League" />
+          </label>
+          <fieldset id="members-fieldset">
+            <legend>Team members</legend>
+            <p class="hint">Include yourself. The capacity and time-conflict checks cover every selected participant.</p>
+            <div id="member-list" class="member-list"></div>
+          </fieldset>
+          <button id="register-button" type="submit">Confirm registration</button>
+        </form>
+        <p id="form-message" class="message" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+    <script src="/event-detail.js"></script>
+  </body>
+</html>

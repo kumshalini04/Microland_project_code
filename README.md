@@ -1,26 +1,41 @@
-# FestFlow (Team 2)
+# FestFlow – Campus Fest Event Manager (Team 2)
+
+## Team Modules
 
 | Member | Module | Frontend (src/pages) | Backend (src/routes) |
 |---|---|---|---|
-| 1 shalini | Login/roles + My Registrations | m1-auth | auth.js |
-| 2 Akhil | Event Catalogue | m2-catalogue | events.js | testing
-| 3 jayprakash kumar | Event Detail & Register | m3-register | registrations.js |
-| 4 Anshikha | Organiser Dashboard + AI writer | m4-organiser | organiser.js |
-| 5 nithesh| Check-in Desk + FestBot | m5-checkin | checkin.js |
+| 1 Shalini | Login/Roles + My Registrations | m1-auth | auth.js |
+| 2 Akhil | Event Catalogue | m2-catalogue | events.js |
+| 3 Jayprakash Kumar | Event Detail & Register | m3-register | registrations.js |
+| 4 Anshikha | Organiser Dashboard + AI Writer | m4-organiser | organiser.js |
+| 5 Nithesh | Check-in Desk + FestBot | m5-checkin | checkin.js |
 
-## Run locally
-Seed data is in backend/data/ and loads on first start.
-Capacity counts registrations: a team takes 1 seat.
+## Registration Module
 
-    cd backend
-    npm install
-    cp .env.example .env      # set DATABASE_URL
-    npm run dev
+The event-detail page is available at `/events/:eventId`,
+for example `/events/EV01`.
 
-    cd frontend
-    npm install
-    npm run dev
+It loads the CSV data into SQLite on the first server start.
 
-## Deploy on Render
-New > Blueprint > pick this repo. Then set FRONTEND_URL (API) and VITE_API_URL (web)
-to each other's URLs, without a trailing slash, and redeploy both.
+The registration endpoint is:
+
+`POST /api/events/:eventId/registrations`
+
+It enforces:
+- Participant-only access
+- Event capacity
+- Duplicate registration prevention
+- Valid team size and members
+- Time-clash checks for every team member
+
+Select the participant in the page before registering.
+The selected ID is sent in the `x-user-id` header
+until the login module is integrated.
+
+## Run Locally
+
+### Registration module
+
+```bash
+npm install
+npm start
