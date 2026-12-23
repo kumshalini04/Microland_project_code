@@ -1,0 +1,46 @@
+.ff { --ink:#201c39; --line:#e1e0eb; --accent:#5733c6; max-width:1200px; margin:auto; padding:22px; font:15px/1.45 system-ui,sans-serif; color:var(--ink) }
+.ff * { box-sizing:border-box }
+.ff button,.ff a { display:inline-flex; align-items:center; gap:6px; font:inherit; font-weight:650; font-size:14px; background:none; border:0; color:var(--accent); cursor:pointer; text-decoration:none; padding:6px 0 }
+.ff :is(button,a):hover { text-decoration:underline }
+.ff :focus-visible { outline:3px solid #9274ff; outline-offset:3px }
+.ff-banner { position:relative; isolation:isolate; overflow:hidden; background:#251750; border-radius:22px; color:white; padding:26px 36px }
+.ff-brand { display:flex; align-items:center; gap:8px; font-size:18px; font-weight:750; letter-spacing:-.5px }
+.ff-brand span { color:#d1fa6d; width:26px; height:26px }
+.ff h1 { font-size:clamp(32px,5vw,60px); line-height:1.1; letter-spacing:-.05em; margin:20px 0 8px; color:inherit }
+.ff p { margin:0; color:#e2dafa; font-size:15px; word-spacing:3px }
+.ff-art { position:absolute; z-index:-1; inset:0 0 0 48%; overflow:hidden }
+.ff-art i { position:absolute; width:510px; height:360px; background:repeating-radial-gradient(ellipse,#9376fc 0 14px,transparent 15px 24px); border-radius:100%; right:-4%; top:-30%; transform:rotate(-33deg) skewX(-20deg) }
+.ff-art b { position:absolute; width:210px; height:210px; color:#d1fa6d; right:16%; top:50%; transform:translateY(-50%) rotate(12deg) }
+.ff-controls,.ff-results,.ff-meta,.ff-card footer { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.ff-controls { margin:24px 0 12px; flex-wrap:wrap; font-size:14px }
+.ff-search,.ff select { font:inherit; color:inherit; min-height:46px; border:1px solid #d8d7e2; background:#fff; border-radius:12px; padding:0 12px }
+.ff-search { flex:2 1 210px; display:flex; align-items:center; gap:9px; color:#656078 }
+.ff-search:focus-within { outline:2px solid #9274ff }
+.ff-search input { width:100%; font:inherit; border:0; background:transparent; color:var(--ink); outline:none }
+.ff select { flex:1 1 154px; cursor:pointer }
+.ff-check { display:flex; gap:6px; align-items:center; cursor:pointer }
+.ff-check input { width:17px; height:17px; accent-color:var(--accent) }
+.ff-results { margin:13px 0; font-size:16px }
+.ff-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px }
+.ff-card,.ff-message { background:white; padding:21px; border:1px solid var(--line); border-radius:18px; box-shadow:0 3px 7px #25175005 }
+.ff-card { display:flex; flex-direction:column; overflow-wrap:anywhere }
+.ff-meta span { font-size:12px; font-weight:700; border-radius:7px; padding:5px 10px; background:#f1ebff; color:#6034c0 }
+.ff-meta span[data-category="Cultural"] { background:#ffedf5; color:#a61c65 }
+.ff-meta span[data-category="Workshop"] { background:#fff1d7; color:#8f4b02 }
+.ff-meta span[data-category="Gaming"] { background:#dbefff; color:#05589e }
+.ff-meta span[data-category="Fun"] { background:#dcf6e8; color:#105f40 }
+.ff h3 { margin:16px 0 13px; font-size:21px; line-height:1.24; color:inherit; letter-spacing:-.03em }
+.ff-info { display:flex; align-items:center; gap:9px; color:#58556e; font-size:14px; padding:4px 0 }
+.ff-info svg { flex-shrink:0; color:#77738c }
+.ff-info:last-of-type { margin-bottom:18px }
+.ff-card footer { border-top:1px solid var(--line); margin-top:auto; padding-top:12px; flex-wrap:wrap; font-size:13px; font-weight:650 }
+.ff-open { color:#077250 }
+.ff-full { color:#b32643 }
+.ff-unknown { color:#915300 }
+@media(max-width:980px){ .ff-grid {grid-template-columns:repeat(2,minmax(0,1fr))} .ff-art {left:56%} .ff-art i {right:-45%} }
+@media(max-width:680px){
+  .ff {padding:14px} .ff-banner {padding:20px} .ff-grid {grid-template-columns:1fr}
+  .ff-search {flex-basis:100%} .ff select {flex:1 1 calc(50% - 6px); min-width:0; padding:0 6px}
+  .ff-art {left:72%} .ff-art i {right:-370px} .ff-art b {width:85px;height:85px;right:-8%}
+}
+@media(max-width:360px){ .ff select {flex-basis:100%} .ff-art {left:82%} .ff h1 {font-size:28px} }
