@@ -1,13 +1,16 @@
-const db = require('../db/connection');
+const db = require('../db/store');
 
 function requireUser(requiredRole) {
-  return (req, res, next) => {
+  return async (req, res, next) => {
     const userId = req.get('x-user-id');
     if (!userId) {
       return res.status(401).json({ code: 'LOGIN_REQUIRED', message: 'Select a user before continuing.' });
     }
 
-    const user = db.prepare('SELECT user_id, role, name, email FROM users WHERE user_id = ?').get(userId);
+    let user;
+    try {
+      user = await db.get('SELECT user_id, role, name, email FROM festflow.users WHERE user_id = ?', userId);
+    } catch (error) { return next(error); }
     if (!user) {
       return res.status(401).json({ code: 'INVALID_USER', message: 'The selected user does not exist.' });
     }

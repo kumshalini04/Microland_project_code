@@ -16,13 +16,20 @@ function selectedMemberIds() {
   return [...document.querySelectorAll('input[name="member"]:checked')].map((input) => input.value);
 }
 
-function renderMembers() {
+function renderMembers(unavailable) {
   const currentUserId = currentUserSelect.value;
-  memberList.innerHTML = participants.map((participant) => `
-    <label>
-      <input type="checkbox" name="member" value="${participant.user_id}" ${participant.user_id === currentUserId ? 'checked' : ''} />
-      ${participant.name}
-    </label>`).join('');
+  memberList.replaceChildren();
+  for (const person of participants) {
+    const self = person.user_id === currentUserId;
+    if (!self && event.team_size_max === 1) continue;
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    const reason = unavailable[person.user_id];
+    Object.assign(input, { type: 'checkbox', name: 'member', value: person.user_id,
+      checked: self, disabled: self || !!reason });
+    label.append(input, person.name + ' (' + person.user_id + ')' + (reason ? ' — ' + reason : ''));
+    memberList.append(label);
+  }
 }
 
 function renderEvent() {
@@ -41,30 +48,53 @@ function renderEvent() {
   if (event.seats_remaining <= 0) showMessage('This event is full. No seats are available.', 'error');
 }
 
+async function updateProfile() {
+  const userId = currentUserSelect.value;
+  registerButton.disabled = true;
+  currentUserSelect.disabled = true;
+  showMessage('Checking availability…');
+  try {
+    const response = await fetch(`/api/events/${eventId}`, { headers: { 'x-user-id': userId } });
+    if (!response.ok) throw new Error('Event unavailable.');
+    const data = await response.json();
+    event = data.event;
+    showMessage('');
+    renderEvent();
+    renderMembers(data.unavailable);
+    if (data.ticket) {
+      const { ticketId, teamName } = data.ticket;
+      showMessage('Already registered. Ticket ' + ticketId + (teamName ? ' · Team ' + teamName : ''), 'success');
+      registerButton.disabled = true;
+    } else if (data.unavailable[userId]) {
+      showMessage(data.unavailable[userId], 'error');
+      registerButton.disabled = true;
+    }
+  } catch (error) {
+    registerButton.disabled = true;
+    showMessage(error.message, 'error');
+  } finally {
+    currentUserSelect.disabled = false;
+  }
+}
+
 async function load() {
-  const [eventResponse, usersResponse] = await Promise.all([
-    fetch(`/api/events/${eventId}`),
-    fetch('/api/users?role=Participant')
-  ]);
-  if (!eventResponse.ok) throw new Error('Event not found.');
-  event = (await eventResponse.json()).event;
+  registerButton.disabled = true;
+  const usersResponse = await fetch('/api/users?role=Participant');
   participants = (await usersResponse.json()).users;
-  currentUserSelect.innerHTML = participants.map((participant) =>
-    `<option value="${participant.user_id}">${participant.name}</option>`
-  ).join('');
+  currentUserSelect.replaceChildren(...participants.map(p => new Option(p.name + ' (' + p.user_id + ')', p.user_id)));
   const savedUser = localStorage.getItem('festflow.currentUserId');
   if (participants.some((participant) => participant.user_id === savedUser)) currentUserSelect.value = savedUser;
-  renderEvent();
-  renderMembers();
+  await updateProfile();
 }
 
 currentUserSelect.addEventListener('change', () => {
   localStorage.setItem('festflow.currentUserId', currentUserSelect.value);
-  renderMembers();
+  updateProfile();
 });
 
 form.addEventListener('submit', async (submitEvent) => {
   submitEvent.preventDefault();
+  if (registerButton.disabled) return;
   const memberIds = selectedMemberIds();
   const currentUserId = currentUserSelect.value;
   if (!memberIds.includes(currentUserId)) {
@@ -72,6 +102,7 @@ form.addEventListener('submit', async (submitEvent) => {
     return;
   }
   registerButton.disabled = true;
+  currentUserSelect.disabled = true;
   showMessage('Checking registration…');
   try {
     const response = await fetch(`/api/events/${eventId}/registrations`, {
@@ -81,13 +112,15 @@ form.addEventListener('submit', async (submitEvent) => {
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.message);
-    showMessage(`Registration confirmed. Your ticket ID is ${result.ticketId}. ${result.seatsRemaining} seats remain.`, 'success');
     event.seats_remaining = result.seatsRemaining;
     renderEvent();
+    registerButton.disabled = true;
+    showMessage(`Registration confirmed. Your ticket ID is ${result.ticketId}.`, 'success');
   } catch (error) {
+    registerButton.disabled = false;
     showMessage(error.message || 'Registration could not be completed.', 'error');
   } finally {
-    if (event.seats_remaining > 0) registerButton.disabled = false;
+    currentUserSelect.disabled = false;
   }
 });
 

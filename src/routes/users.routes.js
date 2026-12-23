@@ -1,14 +1,16 @@
 const express = require('express');
-const db = require('../db/connection');
+const db = require('../db/store');
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
-  const role = req.query.role;
-  const users = role
-    ? db.prepare('SELECT user_id, role, name, email FROM users WHERE role = ? ORDER BY name').all(role)
-    : db.prepare('SELECT user_id, role, name, email FROM users ORDER BY name').all();
-  res.json({ users });
+router.get('/', async (req, res, next) => {
+  try {
+    const role = req.query.role;
+    const sql = 'SELECT user_id, role, name FROM festflow.users';
+    const users = role ? await db.all(sql + ' WHERE role = ? ORDER BY name', role)
+      : await db.all(sql + ' ORDER BY name');
+    res.json({ users });
+  } catch (error) { next(error); }
 });
 
 module.exports = router;
