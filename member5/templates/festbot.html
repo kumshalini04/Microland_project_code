@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FestFlow — FestBot AI Assistant (Phase 2)</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-row">
+            <div class="brand">
+                <div class="logo-mark" aria-hidden="true">FF</div>
+                <div>
+                    <h1>FestFlow FestBot</h1>
+                    <p class="subtitle">AI Event Assistant &middot; Member 5 (Phase 2) &middot; 12–14 Feb 2027</p>
+                </div>
+            </div>
+
+            <nav class="main-nav" aria-label="Primary Navigation">
+                <a href="{{ url_for('index') }}" class="nav-link">Check-in Desk</a>
+                <a href="{{ url_for('festbot_page') }}" class="nav-link active" aria-current="page">FestBot</a>
+            </nav>
+
+            <div class="header-badges">
+                <span id="botStatusBadge" class="tag tag-neutral">Checking Gemini…</span>
+                <span class="tag tag-info" title="No participant names, emails, or ticket IDs are ever sent to Gemini">Privacy-Safe</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container page-content">
+        <div class="bot-grid">
+            <!-- Chat Window -->
+            <section class="card chat-shell" aria-labelledby="chatHeading">
+                <div class="card-head head-inline">
+                    <div>
+                        <h2 id="chatHeading">Ask FestBot</h2>
+                        <p>Live answers on event dates, categories, timings, venues, fees, and real seat availability.</p>
+                    </div>
+                    <button type="button" id="clearChatBtn" class="btn btn-outline btn-sm">Clear Chat</button>
+                </div>
+
+                <div id="chatLog" class="chat-log" aria-live="polite">
+                    <div class="chat-msg chat-bot">
+                        <div class="chat-meta">FestBot &middot; Live Dataset</div>
+                        <div class="chat-bubble">Hi! I'm FestBot, your FestFlow guide for 12–14 Feb 2027. Ask me about event timings, venues, categories, fees, or exact open seats — I pull fresh live data for every question and never share personal participant info.</div>
+                    </div>
+                </div>
+
+                <div id="typingRow" class="typing-row hidden" role="status">
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span>Fetching live festival data and asking Gemini…</span>
+                </div>
+
+                <div id="chatError" class="feedback feedback-err hidden" role="alert"></div>
+
+                <form id="chatForm" class="chat-compose" novalidate>
+                    <input
+                        type="text"
+                        id="chatInput"
+                        maxlength="1000"
+                        placeholder="Ask e.g. Is Cloud 101 Workshop (EV11) full?"
+                        aria-label="Message FestBot"
+                        required
+                    >
+                    <button type="submit" id="sendBtn" class="btn btn-primary">
+                        <span id="sendSpinner" class="spinner hidden" aria-hidden="true"></span>
+                        <span id="sendLabel">Send</span>
+                    </button>
+                </form>
+
+                <p class="note-muted">
+                    Seat availability includes team member counts (e.g., <code>EV01</code> counts all 3 members of a 3-person team) and excludes cancelled registrations.
+                </p>
+            </section>
+
+            <!-- Sidebar: Quick Prompts + Live Snapshot -->
+            <aside class="bot-sidebar">
+                <section class="card">
+                    <div class="card-head">
+                        <h2>Try Asking</h2>
+                        <p>Click a prompt to test grounding &amp; seat math.</p>
+                    </div>
+                    <div class="prompt-stack">
+                        <button type="button" class="prompt-chip" data-prompt="Is EV11 Cloud 101 Workshop full? How many seats are left?">
+                            Is EV11 Cloud 101 Workshop full?
+                        </button>
+                        <button type="button" class="prompt-chip" data-prompt="How many seats are booked and available in EV01 CodeSprint 6-Hour Hackathon?">
+                            Open seats in EV01 CodeSprint (team size)
+                        </button>
+                        <button type="button" class="prompt-chip" data-prompt="List all events on 2027-02-12 with their start/end timings and venues.">
+                            Events on 12 Feb 2027
+                        </button>
+                        <button type="button" class="prompt-chip" data-prompt="Which Cultural or Gaming events have available seats?">
+                            Cultural &amp; Gaming events
+                        </button>
+                        <button type="button" class="prompt-chip" data-prompt="What are the free workshops available at FestFlow?">
+                            Free workshops
+                        </button>
+                        <button type="button" class="prompt-chip" data-prompt="Is parking free and what food stalls are available?">
+                            Out-of-dataset check (parking/food)
+                        </button>
+                    </div>
+                </section>
+
+                <section class="card section-space">
+                    <div class="card-head head-inline">
+                        <div>
+                            <h2>Live Availability</h2>
+                            <p id="snapshotMeta">Aggregate counts only (no PII).</p>
+                        </div>
+                        <button type="button" id="refreshSnapBtn" class="btn btn-outline btn-sm">Refresh</button>
+                    </div>
+                    <div id="liveSnapshotList" class="snapshot-list">
+                        <div class="empty-cell">Loading live events…</div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            FestFlow Member 5 &middot; Phase 2: FestBot AI Assistant &middot; Next phase: Aadhaar document number matching
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='festbot.js') }}"></script>
+</body>
+</html>

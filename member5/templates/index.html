@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FestFlow — Check-in Desk (Phase 1)</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-row">
+            <div class="brand">
+                <div class="logo-mark" aria-hidden="true">FF</div>
+                <div>
+                    <h1>FestFlow Check-in Desk</h1>
+                    <p class="subtitle">Organiser Console &middot; Member 5 (Phase 1) &middot; 12–14 Feb 2027</p>
+                </div>
+            </div>
+            <nav class="main-nav" aria-label="Primary Navigation">
+                <a href="{{ url_for('index') }}" class="nav-link active" aria-current="page">Check-in Desk</a>
+                <a href="{{ url_for('festbot_page') }}" class="nav-link">FestBot</a>
+            </nav>
+            <div class="header-badges">
+                <span class="tag tag-live">Live SQLite Persistence</span>
+                <span class="tag tag-info">Real CSV Dataset</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container page-content">
+        <!-- Summary KPI Cards -->
+        <section class="kpi-grid" aria-label="Live attendance totals">
+            <article class="kpi">
+                <span class="kpi-label">Total Checked In</span>
+                <strong id="kpiCheckedIn" class="kpi-number">0</strong>
+                <span id="kpiRate" class="kpi-meta">0% of active registrations</span>
+            </article>
+            <article class="kpi">
+                <span class="kpi-label">Active Registrations</span>
+                <strong id="kpiActive" class="kpi-number">0</strong>
+                <span id="kpiCancelled" class="kpi-meta">0 cancelled</span>
+            </article>
+            <article class="kpi">
+                <span class="kpi-label">Total Events</span>
+                <strong id="kpiEvents" class="kpi-number">0</strong>
+                <span id="kpiCapacity" class="kpi-meta">0 total seats</span>
+            </article>
+            <article class="kpi">
+                <span class="kpi-label">Open Seats</span>
+                <strong id="kpiAvailable" class="kpi-number">0</strong>
+                <span class="kpi-meta">Across all 3 festival days</span>
+            </article>
+        </section>
+
+        <!-- Primary Workspace Grid -->
+        <div class="workspace-grid">
+            <!-- Check-in Form Card -->
+            <section class="card" aria-labelledby="scanTitle">
+                <div class="card-head">
+                    <h2 id="scanTitle">Validate &amp; Check In Ticket</h2>
+                    <p>Enter a participant's <code>registration_id</code> from FestFlow registrations (e.g., <code>R001</code>, <code>R008</code>).</p>
+                </div>
+
+                <form id="checkInForm" novalidate>
+                    <div class="form-group">
+                        <label for="ticketInput">Registration / Ticket ID</label>
+                        <input
+                            type="text"
+                            id="ticketInput"
+                            name="registration_id"
+                            placeholder="Enter ID (e.g. R006)"
+                            autocomplete="off"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="organiserSelect">Check-in Staff (from <code>users.csv</code>)</label>
+                        <select id="organiserSelect" name="checked_in_by">
+                            <option value="U02">U02 — Check-in Desk</option>
+                        </select>
+                    </div>
+
+                    <!-- Phase 3: Document Number Matching / Alternative Verification -->
+                    <div class="verify-box" aria-labelledby="verifyHeading">
+                        <div class="verify-head">
+                            <div>
+                                <h3 id="verifyHeading">Identity Verification</h3>
+                                <p class="verify-disclaimer">Document number matching only — not official Aadhaar identity authentication.</p>
+                            </div>
+                            <span id="ocrBadge" class="tag tag-neutral">Checking OCR…</span>
+                        </div>
+
+                        <div class="mode-toggle" role="radiogroup" aria-label="Verification method">
+                            <label class="mode-option">
+                                <input type="radio" name="verifyMode" value="aadhaar" checked>
+                                <span>Aadhaar Document Match</span>
+                            </label>
+                            <label class="mode-option">
+                                <input type="radio" name="verifyMode" value="alternative">
+                                <span>No Aadhaar (Alt ID)</span>
+                            </label>
+                        </div>
+
+                        <!-- Aadhaar Match Panel -->
+                        <div id="aadhaarPanel" class="verify-panel">
+                            <div class="form-group">
+                                <label for="aadhaarInput">12-Digit Aadhaar Number (synthetic demo only)</label>
+                                <input
+                                    type="text"
+                                    id="aadhaarInput"
+                                    inputmode="numeric"
+                                    maxlength="14"
+                                    placeholder="e.g. 2345 6789 0123"
+                                    autocomplete="off"
+                                >
+                                <span class="field-sub">Processed 100% locally. Never sent to Gemini or saved permanently.</span>
+                            </div>
+
+                            <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="Upload JPG, JPEG, PNG, or PDF document">
+                                <input type="file" id="documentInput" accept=".jpg,.jpeg,.png,.pdf" hidden>
+                                <div class="drop-title">Drag &amp; drop document here, or <span class="drop-browse">browse</span></div>
+                                <div id="dropMeta" class="drop-sub">Supports JPG, JPEG, PNG, PDF (max 5 MB). Deleted right after matching.</div>
+                            </div>
+
+                            <button type="button" id="verifyDocBtn" class="btn btn-outline btn-block verify-btn">
+                                <span id="verifySpinner" class="spinner spinner-dark hidden" aria-hidden="true"></span>
+                                <span id="verifyBtnText">Verify Document</span>
+                            </button>
+
+                            <div id="verifyFeedback" class="feedback hidden" role="status" aria-live="polite"></div>
+                        </div>
+
+                        <!-- Alternative Verification Panel -->
+                        <div id="altPanel" class="verify-panel hidden">
+                            <div class="form-group">
+                                <label for="altMethodSelect">Alternative ID Checked Visually</label>
+                                <select id="altMethodSelect">
+                                    <option value="College ID">College ID</option>
+                                    <option value="Passport">Passport</option>
+                                    <option value="Driving License">Driving License</option>
+                                    <option value="Voter ID">Voter ID</option>
+                                    <option value="Other Govt ID">Other Govt ID</option>
+                                </select>
+                                <span class="field-sub">Use this option when a participant does not carry an Aadhaar document.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn btn-primary btn-block" disabled>
+                        <span id="submitSpinner" class="spinner hidden" aria-hidden="true"></span>
+                        <span id="submitText">Check In Participant</span>
+                    </button>
+                    <p id="checkInLockHint" class="note-muted">Verify the Aadhaar document for this Ticket ID above (or switch to Alternative ID) to enable check-in.</p>
+                </form>
+
+                <div class="demo-row">
+                    <span class="demo-label">Quick pick:</span>
+                    <button type="button" class="pill-btn" data-fill="R001">R001 (EV11 Full)</button>
+                    <button type="button" class="pill-btn" data-fill="R006">R006 (EV02)</button>
+                    <button type="button" class="pill-btn" data-fill="R008">R008 (Team)</button>
+                    <button type="button" class="pill-btn" data-fill="R999">R999 (Invalid)</button>
+                </div>
+
+                <div id="feedbackBox" class="feedback hidden" role="status" aria-live="polite"></div>
+
+                <p class="note-muted">
+                    <strong>Note:</strong> <code>data/registrations.csv</code> has no cancellation column yet, so seeded rows default to <code>active</code>. Any ticket marked <code>cancelled</code> in SQLite is rejected automatically.
+                </p>
+            </section>
+
+            <!-- Recent Check-ins Card -->
+            <section class="card" aria-labelledby="recentTitle">
+                <div class="card-head head-inline">
+                    <div>
+                        <h2 id="recentTitle">Recent Check-ins</h2>
+                        <p>Stored persistently in SQLite (survives refresh and restart).</p>
+                    </div>
+                    <button type="button" id="refreshBtn" class="btn btn-outline btn-sm">Refresh</button>
+                </div>
+
+                <div id="recentEmpty" class="empty-box">No participants checked in yet.</div>
+                <div class="table-scroll">
+                    <table id="recentTable" class="table hidden">
+                        <thead>
+                            <tr>
+                                <th>Ticket</th>
+                                <th>Participant / Team</th>
+                                <th>Event</th>
+                                <th>Time (UTC)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- Seeded Registrations Status Strip -->
+        <section class="card section-space" aria-labelledby="regTitle">
+            <div class="card-head head-inline">
+                <div>
+                    <h2 id="regTitle">Dataset Registrations</h2>
+                    <p>Click any row's ID to load it into the check-in box above.</p>
+                </div>
+                <span id="regCountBadge" class="tag tag-neutral">0 tickets</span>
+            </div>
+            <div class="table-scroll">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Registration ID</th>
+                            <th>Participant</th>
+                            <th>Event</th>
+                            <th>Team / Members</th>
+                            <th>Registered On</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="registrationsBody">
+                        <tr>
+                            <td colspan="6" class="empty-cell">Loading registrations…</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Event-wise Attendance Table -->
+        <section class="card section-space" aria-labelledby="eventsTitle">
+            <div class="card-head head-inline">
+                <div>
+                    <h2 id="eventsTitle">Event-wise Attendance &amp; Capacity</h2>
+                    <p>Live counts across all 15 FestFlow events from <code>data/events.csv</code>.</p>
+                </div>
+                <div class="filters">
+                    <select id="categoryFilter" aria-label="Filter by category">
+                        <option value="">All categories</option>
+                    </select>
+                    <label class="toggle-check">
+                        <input type="checkbox" id="activeOnlyFilter">
+                        <span>Registered events only</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="table-scroll">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Schedule &amp; Venue</th>
+                            <th>Fee</th>
+                            <th>Capacity</th>
+                            <th>Registered</th>
+                            <th>Open Seats</th>
+                            <th>Checked In</th>
+                        </tr>
+                    </thead>
+                    <tbody id="eventsBody">
+                        <tr>
+                            <td colspan="7" class="empty-cell">Loading events…</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            FestFlow Member 5 &middot; Check-in Desk (Phase 1) &middot; FestBot (Phase 2) &middot; Local Aadhaar Document Number Matching (Phase 3)
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='checkin.js') }}"></script>
+</body>
+</html>
